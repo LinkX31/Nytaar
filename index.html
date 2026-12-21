@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="da"><head><meta charset="utf-8">
 <title>Nedtælling til midnat</title>
-<meta name="claude:search" content="En nedtælling til midnat til tv'et nytårsaften. Fra et valgt klokkeslæt overtager på tilfældige tidspunkter en fælles ting som en skål eller et navn skærmen med en lille challenge, og skærmen går selv tilbage til nedtællingen lidt efter. Nattehimmel med animeret fyrværkeri, snefald og en bysilhuet med et tårnur, der går rigtigt. Countdown, party game, challenge-generator.">
+<meta name="claude:search" content="En nedtælling til midnat til tv'et nytårsaften. Fra et valgt klokkeslæt overtager på tilfældige tidspunkter en fælles ting som en skål eller et navn skærmen med en lille challenge, valgt af en rullende tombola med navne, og skærmen går selv tilbage til nedtællingen lidt efter. Nattehimmel med animeret fyrværkeri, snefald og en bysilhuet med et tårnur, der går rigtigt. Countdown, party game, challenge-generator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Familjen+Grotesk:wght@500;700&display=swap">
 <style>
@@ -32,14 +32,28 @@ button.go{background:var(--ink);color:var(--dark);font-size:1.8vw;font-size:clam
 <main id="home"><canvas id="fire" aria-hidden="true"></canvas><svg id="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div id="count" class="big">00:00:00</div><button class="go" id="start">Start aftenen</button><button id="setB">Indstillinger</button></main>
 <style>
-#show{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--c,#ff5a3c);color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;text-align:center;padding:24px 5vw;overflow:auto}
-#who{font-size:11vw;font-size:clamp(40px,11vw,230px);max-width:100%;overflow-wrap:anywhere}
-#who.duo{font-size:7vw;font-size:clamp(32px,7vw,140px)}
-#txt{font-size:3.5vw;font-size:clamp(22px,3.5vw,68px);line-height:1.2;font-weight:700;max-width:26em;text-wrap:balance}
-.hit #who{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
-@keyframes pop{from{transform:scale(.3) rotate(-8deg)}}
+#show{position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;background:rgba(5,10,32,.55);color:#fff;text-align:center;--c:#ffd23f}
+#beams{position:absolute;top:0;left:0;width:100%;height:100%;fill:var(--c)}
+#beams path{opacity:0;transform-origin:50% 100%;transform-box:fill-box}
+.hit #beams path{opacity:.17;animation:sway 7s ease-in-out infinite alternate}
+.hit #beams path:nth-child(2n){animation-duration:9s;animation-direction:alternate-reverse}
+#reel{position:absolute;top:44%;left:0;width:100%;height:0}
+#reel div{position:absolute;left:0;width:100%;top:-.6em;line-height:1.2;font-family:"Bowlby One",Impact,sans-serif;font-size:11vw;white-space:nowrap;will-change:transform,opacity;text-shadow:0 .04em 0 #050a20}
+#reel i{position:absolute;top:-7.2vw;width:0;height:0;border:2vw solid transparent}
+#reel i:nth-of-type(1){left:5vw;border-left-color:#fff3d6;margin-top:5.2vw}#reel i:nth-of-type(2){right:5vw;border-right-color:#fff3d6;margin-top:5.2vw}
+#say{position:absolute;top:0;left:0;width:100%;height:88%;padding:3vh 5vw;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden}
+.hit #say{visibility:visible}.hit #reel{visibility:hidden}
+#who{font-size:13.5vw;color:var(--c);text-shadow:0 .025em 0 #fff3d6,0 .07em 0 #050a20;max-width:100%;overflow-wrap:break-word}
+#who.duo{font-size:8vw}
+#txt{font-size:3.9vw;line-height:1.25;font-weight:700;max-width:22em;margin:4vh 0 0;text-shadow:0 .06em 0 #050a20}
+.hit #who{animation:slam .55s cubic-bezier(.2,1.6,.4,1)}.hit #txt{animation:rise .6s .7s both}
+.on #count,.on #start,.on #setB{visibility:hidden}
+@keyframes slam{from{transform:scale(2.4);opacity:0}}
+@keyframes rise{from{transform:translateY(5vh);opacity:0}}
+@keyframes sway{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@media(max-aspect-ratio:1/1){#txt{font-size:6.5vw}}
 </style>
-<section id="show" hidden aria-live="assertive"><h2 id="who"></h2><p id="txt"></p></section>
+<section id="show" hidden aria-live="assertive"><svg id="beams" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M150 900L-40 -300H260Z"/><path d="M560 900L330 -300H640Z"/><path d="M1040 900L960 -300H1270Z"/><path d="M1450 900L1340 -300H1640Z"/></svg><div id="reel" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><i></i><i></i></div><div id="say"><h2 id="who"></h2><p id="txt"></p></div></section>
 
 <style>
 dialog{border:0;border-radius:18px;background:var(--ink);color:var(--dark);width:calc(100vw - 24px);max-width:680px;max-height:92vh;padding:26px;overflow:auto}
@@ -112,19 +126,26 @@ let S={names:["Gustau","Isak","Johannes","Frederik"],packs:8,from:"19:00",stop:"
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let launch=()=>{},run=false,next=0,nextF=0,ev=null,iv=0,hide=0,ac;
-// ---------- Lyd: raket, brag, knitren, blæsere og rådhusklokker ----------
-const UP=1.1;let out,noise;
-const bus=()=>{if(out)return out;const c=ac.createDynamicsCompressor(),m=ac.createGain();m.gain.value=.8;m.connect(c).connect(ac.destination);const n=ac.sampleRate*2;noise=ac.createBuffer(1,n,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return out=m};
+// ---------- Lyd: klokke, trommehvirvel, brag og knitren ----------
+const T=5.2;let out,noise,drum;
+const bus=()=>{if(out)return out;const c=ac.createDynamicsCompressor(),m=ac.createGain();m.gain.value=1;m.connect(c).connect(ac.destination);const n=ac.sampleRate*2;noise=ac.createBuffer(1,n,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  // Trommehvirvel, der vokser gennem hele rullet: lilletromme og pauke
+  const R=ac.sampleRate,L=Math.floor(T*R);drum=ac.createBuffer(1,L,R);const b=drum.getChannelData(0);let k=0,e=0,lp=0,hit=0;
+  for(let i=0;i<L;i++){const t=i/R,x=t/T;if(i>=hit){e=.75+Math.random()*.35;hit=i+R*(.05-.016*x+Math.random()*.006)}e*=Math.exp(-1/(R*.026));lp+=.42*((Math.random()*2-1)-lp);k+=6.2832*(74+12*x)/R;b[i]=(lp*e*.85+Math.sin(k)*(.55+.45*Math.sin(t*88))*.5)*(.16+.84*x*x)}
+  return out=m};
 const env=(t,a,d,v)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(bus());return g};
 const on=()=>S.snd&&ac;
 const osc=(f,at,a,d,v,type,f2)=>{if(!on())return;const t=ac.currentTime+at,o=ac.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);o.connect(env(t,a,d,v));o.start(t);o.stop(t+a+d+.05)};
 const hiss=(at,d,v,type,f)=>{if(!on())return;bus();const t=ac.currentTime+at,n=ac.createBufferSource(),q=ac.createBiquadFilter();n.buffer=noise;q.type=type;q.frequency.value=f;n.connect(q).connect(env(t,.004,d,v));n.start(t,Math.random());n.stop(t+d+.1)};
 const bell=(f,at,v)=>[[.5,.5,3.6],[1,1,3],[1.19,.5,2.2],[1.5,.35,1.8],[2,.35,1.4],[2.52,.12,.7]].forEach(p=>osc(f*p[0],at,.012,p[2],v*p[1]));
-const rush=(at,d,v)=>{if(!on())return;bus();const t=ac.currentTime+at,n=ac.createBufferSource(),q=ac.createBiquadFilter();n.buffer=noise;n.loop=true;q.type="bandpass";q.Q.value=1.4;q.frequency.setValueAtTime(500,t);q.frequency.exponentialRampToValueAtTime(3200,t+d);n.connect(q).connect(env(t,d*.75,d*.25,v));n.start(t);n.stop(t+d+.1)};
 const boom=(at,v)=>{osc(105,at,.006,1.1,.8*v,"sine",30);hiss(at,.16,.55*v,"lowpass",1500);hiss(at,1.3,.6*v,"lowpass",320);hiss(at+.32,1.2,.16*v,"lowpass",240)};
 const crackle=(at,v)=>{for(let i=0;i<34;i++)hiss(at+Math.pow(Math.random(),1.4)*1.7,.02+Math.random()*.03,(.03+Math.random()*.1)*v,"bandpass",2200+Math.random()*3500)};
-// Raket op, brag, knitren og et par brag længere væk
-const firework=()=>{rush(0,UP,.35);boom(UP,1);crackle(UP+.3,1);boom(UP+1.5,.3);boom(UP+2.2,.18)};
+// Hver gang et navn passerer: et dumpt trælyd-klonk som kugler i en tombola
+const knock=x=>{osc(210-70*x,0,.002,.09,.28+.25*x,"sine",95);hiss(0,.035,.16+.12*x,"bandpass",850)};
+const crash=(at,v)=>{hiss(at,2.6,.32*v,"highpass",5200);hiss(at,1.5,.22*v,"bandpass",3400)};
+// Kald: to klokkeslag og et brag, så alle kigger op. Derefter hvirvlen
+const call=()=>{if(!on())return;bus();boom(0,.9);bell(262,0,.3);bell(196,.55,.34);const n=ac.createBufferSource(),g=ac.createGain();n.buffer=drum;g.gain.value=.85;n.connect(g).connect(bus());n.start(ac.currentTime+.05)};
+const landing=()=>{boom(0,1.1);crash(0,1);crackle(.35,1.1);boom(.95,.45);boom(1.7,.25)};
 const strokes=n=>{for(let i=0;i<n;i++)bell(196,i*1.5,.22)};
 const wake=()=>{try{ac=ac||new AudioContext();ac.resume()}catch{}};
 
@@ -133,25 +154,37 @@ const at=(h,m)=>{const d=new Date;d.setHours(h,m,0,0);return +d},clock=k=>at(...
 const left=()=>S.packs-S.won.reduce((a,b)=>a+b,0);
 const plan=()=>{const a=Math.max(Date.now(),fromT()),gap=Math.max(0,stopT()-a)/(Math.max(0,left())+.5);next=a+Math.max(2*MIN,gap*(.25+Math.random()*1.2))};
 const planF=()=>{nextF=Math.max(Date.now(),fromT())+(8+Math.random()*22)*MIN};
-// ---------- Visning: en raket springer, teksten står lidt, og så kører nedtællingen videre ----------
+// ---------- Visning: tombolaen ruller, navnet lander, teksten står lidt, og så kører nedtællingen videre ----------
 const others=i=>[0,1,2,3].filter(j=>j!==i),put=(t,i,a)=>t.split("{n}").join(S.names[i]).split("{a}").join(S.names[a]);
-const end=()=>{if(!ev)return;const f=ev.f,soon=Date.now()+4*MIN;clearTimeout(iv);ev=null;$("show").hidden=true;if(run){if(f){planF();next=Math.max(next,soon)}else{plan();nextF=Math.max(nextF,soon)}}save()};
-const present=(who,txt,col,f)=>{
-  ev={f:f,up:false};$("dlg").open&&$("dlg").close();firework();launch();clearTimeout(iv);
-  iv=setTimeout(()=>{ev.up=true;const sh=$("show");sh.style.setProperty("--c",col);$("who").className=f?"duo":"";$("who").textContent=who;$("txt").textContent=txt;sh.hidden=false;sh.className="hit";if(f)bell(196,1.1,.2);iv=setTimeout(end,S.secs*1e3)},UP*1e3)};
+const end=()=>{if(!ev)return;const f=ev.f,soon=Date.now()+4*MIN;clearTimeout(iv);ev=null;$("show").hidden=true;document.body.classList.remove("on");if(run){if(f){planF();next=Math.max(next,soon)}else{plan();nextF=Math.max(nextF,soon)}}save()};
+const CREAM="#ffe3a3",balls=[].slice.call(document.querySelectorAll("#reel div"));
+// i: 0-3 er en person, 4 er "Alle". head: stor tekst, der afløser navnet
+const present=(i,txt,head)=>{
+  const me=ev={f:!!head,up:false,col:i<4?COL[i]:CREAM},L=S.names.concat(head?["Alle"]:[]),C=COL.concat(CREAM),n=L.length,N=n*(head?8:10)+i,sh=$("show"),t0=performance.now();
+  if($("dlg").open)$("dlg").close();
+  sh.className="";sh.style.setProperty("--c",me.col);document.body.classList.add("on");sh.hidden=false;call();
+  let was=0,heard=0;
+  const roll=()=>{if(ev!==me||me.up)return;const x=Math.min(1,(performance.now()-t0)/(T*1e3-450)),p=N*(1-Math.pow(1-x,3)),b=Math.round(p),R=innerWidth*.155,now=performance.now();
+    balls.forEach((e,k)=>{const q=b+k-2,a=(q-p)*.62,c=Math.max(0,Math.cos(a)),z=((q%n)+n)%n;if(e.textContent!==L[z]){e.textContent=L[z];e.style.color=C[z]}e.style.transform=`translateY(${Math.sin(a)*R}px) scale(${.45+.55*c},${.15+.85*c})`;e.style.opacity=Math.pow(c,2.2)});
+    if(b!==was){was=b;if(now-heard>75){heard=now;knock(x)}}requestAnimationFrame(roll)};
+  roll();clearTimeout(iv);
+  const show=(a,b)=>{sh.className="";$("who").className=b===txt&&head?"duo":"";$("who").textContent=a;$("txt").textContent=b;void sh.offsetWidth;sh.className="hit"};
+  iv=setTimeout(()=>{me.up=true;landing();launch();
+    if(!head){show(L[i],txt);iv=setTimeout(end,S.secs*1e3)}
+    else{show(L[i],"");iv=setTimeout(()=>{boom(0,.7);show(head,txt);iv=setTimeout(end,S.secs*1e3)},1700)}},T*1e3)};
 const task=()=>{const all=[...S.own.split("\n").map(t=>({t:t.trim()})).filter(x=>x.t),...SOLO];let f=all.filter(x=>!S.used.includes(x.t));if(!f.length){S.used=[];f=all}return pick(f)};
 const fire=test=>{
   if(ev)return;
   let c=[0,1,2,3].filter(i=>S.won[i]<S.packs/4);if(!c.length)c=[0,1,2,3];
   const c2=c.filter(i=>i!==S.last),i=pick(c2.length?c2:c),x=task();
   if(!test){S.last=i;S.won[i]++;S.used.push(x.t);save()}
-  present(S.names[i],put(x.t,i,pick(others(i))),COL[i],false)};
+  present(i,put(x.t,i,pick(others(i))))};
 const common=test=>{
   if(ev)return;
   let l=FAELLES.filter(x=>!S.usedF.includes(x.h));if(!l.length){S.usedF=[];l=FAELLES}
   const x=pick(l),i=pick([0,1,2,3]),a=pick(others(i));
   if(!test){S.usedF.push(x.h);save()}
-  present(put(x.h,i,a),put(x.t,i,a),x.h.includes("{n}")?COL[i]:"#ffe3a3",true)};
+  present(x.h.includes("{n}")?i:4,put(x.t,i,a),put(x.h,i,a))};
 $("show").onclick=end;addEventListener("keydown",e=>{if(ev&&ev.up&&(e.key==="Enter"||e.key==="Escape"))end()});
 // ---------- Ur ----------
 const tick=()=>{
@@ -188,15 +221,14 @@ const hands=()=>{const d=new Date,m=d.getMinutes()+d.getSeconds()/60;$("mh").set
 // ---------- Fyrværkeri og sne ----------
 {const cv=$("fire"),g=cv.getContext("2d"),C=["#ffd36b","#ff6f91","#7fd8ff","#fff3d6","#ff9a4d","#c9a2ff"];const tv=/Tizen|SMART-TV|Web0S/i.test(navigator.userAgent);let W,H,k,P=[],K=[],due=0,old=0;
 const size=()=>{k=tv?.6:Math.min(devicePixelRatio||1,1.5);W=cv.width=innerWidth*k;H=cv.height=innerHeight*k};size();addEventListener("resize",size);
-const burst=(x,y)=>{const n=(60+Math.random()*50)*(tv?.6:1)|0,c=pick(C),c2=pick(C),v=H*(.16+Math.random()*.15),ring=Math.random()<.3;for(let i=0;i<n;i++){const a=i/n*6.283,q=v*(ring?1:Math.sqrt(Math.random()));P.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,l:1,d:.45+Math.random()*.3,c:i%3?c:c2})}};
+const burst=(x,y)=>{const n=(60+Math.random()*50)*(tv?.6:1)|0,c=ev&&ev.up?ev.col:pick(C),c2=ev&&ev.up?"#fff3d6":pick(C),v=H*(.16+Math.random()*.15),ring=Math.random()<.3;for(let i=0;i<n;i++){const a=i/n*6.283,q=v*(ring?1:Math.sqrt(Math.random()));P.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,l:1,d:.45+Math.random()*.3,c:i%3?c:c2})}};
 const snow=Array.from({length:tv?25:60},()=>({x:Math.random(),y:Math.random(),v:.02+Math.random()*.04,r:.8+Math.random()*1.6}));
-launch=()=>K.push({x:W*.5,y:H*.95,to:H*.36,v:H*.59/UP,big:1});
+launch=()=>{for(const x of [.14,.5,.86])burst(W*x,H*(.18+Math.random()*.12))};
 const step=(t,still)=>{const dt=Math.min(.05,(t-old)/1e3);old=t;
-  if(!still)requestAnimationFrame(step);if(ev&&ev.up)return;
-  g.globalCompositeOperation="destination-out";g.globalAlpha=1;g.fillStyle="rgba(0,0,0,.14)";g.fillRect(0,0,W,H);g.globalCompositeOperation="source-over";
+  if(!still)requestAnimationFrame(step);  g.globalCompositeOperation="destination-out";g.globalAlpha=1;g.fillStyle="rgba(0,0,0,.14)";g.fillRect(0,0,W,H);g.globalCompositeOperation="source-over";
   const party=new Date().getMonth()===0&&new Date().getDate()===1;
-  if(t>due){due=t+(party?250:900+Math.random()*2200);K.push({x:W*(.08+Math.random()*.84),y:H*.86,to:H*(.1+Math.random()*.36)})}
-  K=K.filter(o=>{o.y-=(o.v||H*.6)*dt;g.fillStyle="#ffe9b8";g.fillRect(o.x,o.y,2.5*k,9*k);if(o.y>o.to)return true;burst(o.x,o.y);if(o.big){burst(o.x,o.y);burst(o.x,o.y)}return false});
+  if(t>due){due=t+(party?250:ev?(ev.up?450+Math.random()*700:1e3):900+Math.random()*2200);K.push({x:W*(.08+Math.random()*.84),y:H*.86,to:H*(.1+Math.random()*.36)})}
+  K=K.filter(o=>{o.y-=(o.v||H*.6)*dt;g.fillStyle="#ffe9b8";g.fillRect(o.x,o.y,2.5*k,9*k);if(o.y>o.to)return true;burst(o.x,o.y);return false});
   P=P.filter(o=>{o.l-=o.d*dt;if(o.l<=0)return false;const f=Math.pow(.3,dt);o.vx*=f;o.vy=o.vy*f+H*.07*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;g.globalAlpha=Math.min(1,o.l*1.6);g.fillStyle=o.c;const z=(1+o.l*2)*k;g.fillRect(o.x,o.y,z,z);return true});
   g.globalAlpha=.5;g.fillStyle="#fff";snow.forEach(o=>{o.y=(o.y+o.v*dt)%1;g.fillRect((o.x+Math.sin(t/3e3+o.r*9)*.008)*W,o.y*H,o.r*k,o.r*k)});g.globalAlpha=1};
 if(matchMedia("(prefers-reduced-motion:reduce)").matches){burst(W*.2,H*.22);burst(W*.8,H*.2);for(let i=1;i<14;i++){due=1e12;step(i*50,true)}}else requestAnimationFrame(step)}
