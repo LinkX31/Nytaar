@@ -95,24 +95,12 @@ dialog .r button{margin:0 10px 10px 0}dialog .r{display:flex;flex-wrap:wrap;marg
 const SOLO=[
 {t:"Hold en skåltale for {a}, som om han lige har vundet en Nobelpris."},
 {t:"Forklar hvad en programmør laver, på et halvt minut uden at sige computer, kode eller program."},
-{t:"Tal som en sportskommentator om alt, {a} gør, i et helt minut."},
 {t:"Få {a} til at grine inden for et minut. Du må ikke røre ham."},
 {t:"Nævn 10 ting, der skete i 2026, på et minut."},
-{t:"Hold din egen nytårstale til folket. Den skal slutte med: Gud bevare Pokémon."},
 {t:"Sælg den nærmeste genstand til {a}. Han afgør, om han køber den."},
 {t:"Imitér en af de andre. De skal gætte hvem."},
-{t:"Sig alfabetet baglæns fra J til A uden fejl."},
-{t:"Send en besked til din mor eller far, hvor du skriver noget pænt. Vis den til bordet."},
-{t:"Balancér en ske på næsen i 5 sekunder. Du har tre forsøg."},
-{t:"Alle stiller dig hurtige spørgsmål i et minut. Du må ikke sige ja eller nej."},
-{t:"Nævn 8 Pokémon på 15 sekunder. De andre tæller."},
-{t:"Du er en Pokémon. Vis din entré og dit angreb, så de andre kan gætte hvilken."},
 {t:"Fortæl to sandheder og en løgn. Du klarer den, hvis {a} gætter forkert."},
-{t:"Fortæl om din pinligste oplevelse i 2026. Flertallet afgør, om den er pinlig nok."},
-{t:"Lav et digt på fire linjer om {a}. Det skal rime."},
-{t:"Hold plankestilling, mens {a} stiller dig hovedregningsstykker."},
-{t:"Gæt, hvor mange procent strøm {a} har på mobilen. Du må ramme 10 procentpoint forkert."},
-{t:"Find noget rødt, noget rundt og noget, der larmer, og læg det på bordet inden for et minut."},
+{t:"Lav et digt på fire linjer om {a}. Det skal rime."}
 ];
 // ---------- Fælles ting. h = stor tekst, t = lille tekst. Med {n} i teksten trækkes et navn ----------
 const FAELLES=[
@@ -120,16 +108,8 @@ const FAELLES=[
 {h:"{n} holder tale!",t:"Alle tier stille. Talen slutter med en skål."},
 {h:"{n} tager et shot!",t:"Han vælger selv, hvad der er i glasset."},
 {h:"{n} udbringer en skål!",t:"Den skal være for {a}, og den skal komme fra hjertet."},
-{h:"Gruppebillede!",t:"{n} tager det. Alle laver deres bedste Pokémon-angreb."},
-{h:"{n} er DJ!",t:"Han vælger de næste tre sange. Ingen må brokke sig."},
-{h:"Alle bytter plads!",t:"Den sidste, der sidder ned, fylder glas op til de andre."},
-{h:"Nytårsforsæt!",t:"Alle siger ét forsæt for 2027. {n} begynder."},
 {h:"{n} vælger, hvem der tager et shot!",t:"Han må godt vælge sig selv. Indholdet er valgfrit."},
-{h:"Årets øjeblik!",t:"Alle fortæller deres bedste minde fra 2026. {n} begynder."},
-{h:"Vand til alle!",t:"Et helt glas hver. Aftenen er lang."},
-{h:"{n} synger for!",t:"Han vælger sangen. Alle synger med på omkvædet."},
-{h:"Skål uden hænder!",t:"{n} finder på, hvordan I skåler. Alle gør det samme."},
-{h:"Kæmpe highfive!",t:"Alle giver highfive til alle. Én misser, og I starter forfra."}
+{h:"Årets øjeblik!",t:"Alle fortæller deres bedste minde fra 2026. {n} begynder."}
 ];
 const $=i=>document.getElementById(i),MIN=6e4,KEY="nytaar-v2",COL=["#ff6a45","#ffd23f","#5cc8ff","#ff9fcf"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -200,7 +180,7 @@ const fire=test=>{
   present(i,put(x.t,i,pick(others(i))))};
 const common=test=>{
   if(ev)return;
-  let l=FAELLES.filter(x=>!S.usedF.includes(x.h));if(!l.length){S.usedF=[];l=FAELLES}
+  let l=FAELLES.filter(x=>!S.usedF.includes(x.h));if(!l.length){S.usedF=S.usedF.slice(-2);l=FAELLES.filter(x=>!S.usedF.includes(x.h))}
   const x=pick(l),i=pick([0,1,2,3]),a=pick(others(i));
   if(!test){S.usedF.push(x.h);save()}
   present(x.h.includes("{n}")?i:4,put(x.t,i,a),put(x.h,i,a))};
