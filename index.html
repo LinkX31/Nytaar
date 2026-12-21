@@ -162,7 +162,7 @@ const sum=a=>a.reduce((x,y)=>x+y,0),mix=a=>{for(let i=a.length-1;i>0;i--){const 
 const hints=()=>SEDLER.concat(S.notes.split("\n")).map(x=>x.trim()).filter(Boolean);
 // Lodtrækningen: hvem, hvornår, hvilke der har en pakke, og hvilke der er sedler. Vises aldrig på skærmen
 const build=()=>{
-  const n=Math.max(0,Math.max(S.total,S.packs)-sum(S.won)),c=S.won.slice(),who=[];
+  const n=Math.max(0,Math.max(S.total-sum(S.won),S.packs-sum(S.got)+hints().filter(h=>!S.read.includes(h)).length)),c=S.won.slice(),who=[];
   for(let k=0;k<n;k++){const m=Math.min(...c),i=pick([0,1,2,3].filter(i=>c[i]===m));c[i]++;who.push(i)}
   let best=null,bad=99;for(let k=0;k<300&&bad;k++){const o=mix(who.slice());let b=o[0]===S.last?1:0;for(let i=1;i<o.length;i++)if(o[i]===o[i-1])b++;if(b<bad){bad=b;best=o}}
   const d=(best||[]).map(i=>({i:i})),early=Math.ceil(d.length*.65),given=[];
