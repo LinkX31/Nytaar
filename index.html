@@ -92,7 +92,7 @@ dialog .r button{margin:0 10px 10px 0}dialog .r{display:flex;flex-wrap:wrap;marg
 <label>Egne challenges, én pr. linje<br><small>Skriv {a} for en tilfældig af de andre.</small><textarea id="own" rows="4" placeholder="Fortæl {a} en hemmelighed"></textarea></label>
 <label>Hemmelige sedler, ét hint pr. linje<br><small>Skriv fx Isak: Kig under sofaen, hvis den kun er til ham.</small><textarea id="notes" rows="3" placeholder="Kig under sofaen"></textarea></label>
 <p id="left"></p>
-<div class="r"><button class="go" id="close">Færdig</button><button id="test">Prøv en challenge</button><button id="testP">Prøv med pakke</button><button id="testF">Prøv en fælles</button><button id="full">Fuld skærm</button><button id="pause">Pause</button><button id="reset">Nulstil aftenen</button></div></dialog>
+<div class="r"><button class="go" id="close">Færdig</button><button id="test">Prøv en challenge</button><button id="testP">Prøv med pakke</button><button id="testN">Prøv en seddel</button><button id="testF">Prøv en fælles</button><button id="full">Fuld skærm</button><button id="pause">Pause</button><button id="reset">Nulstil aftenen</button></div></dialog>
 <script>
 {
 // ---------- Ret frit her. {a} = en tilfældig af de andre, s = sekunder på skærmen (ellers tallet i Indstillinger) ----------
@@ -199,12 +199,14 @@ const present=(i,txt,head,opt)=>{
     const bonus=()=>{me.col="#ffd23f";sh.style.setProperty("--c",me.col);prize();launch();$("who").className="duo";$("who").textContent="Pokémon-pakke!";$("txt").textContent=S.names[i]+", klarede du den? Så må du tage en pakke.";sh.className="";void sh.offsetWidth;sh.className="hit win";iv=setTimeout(end,15e3)};
     iv=setTimeout(opt.pack?bonus:end,(opt.s||S.secs)*1e3)},T*1e3)};
 const task=()=>{const all=[...S.own.split("\n").map(t=>({t:t.trim()})).filter(x=>x.t),...SOLO];let f=all.filter(x=>!S.used.includes(x.t));if(!f.length){S.used=[];f=all}return pick(f)};
-const fire=(test,prize)=>{
+// Prøve af en seddel: bruger den første linje under Hemmelige sedler, ellers et eksempel
+const trial=(prize,note)=>{const e={i:pick([0,1,2,3]),pack:prize};if(note){const h=hints()[0]||"Kig under sofaen",m=h.match(/^([^:]+):\s*(.+)$/),p=m?S.names.findIndex(x=>x.toLowerCase()===m[1].trim().toLowerCase()):-1;e.note=h;e.hint=p<0?h:m[2];if(p>=0)e.i=p}return e};
+const fire=(test,prize,note)=>{
   if(ev)return;
-  const e=test?{i:pick([0,1,2,3]),pack:prize}:deck().shift();if(!e)return;
+  const e=test?trial(prize,note):deck().shift();if(!e)return;
   const x=e.note?{t:"Der ligger en hemmelig seddel til dig. "+e.hint.replace(/[.!?]*$/,"")+". Læs den alene, og sig ikke, hvad der står.",s:60}:task();
   if(!test){S.last=e.i;S.won[e.i]++;if(e.pack)S.got[e.i]++;if(e.note)S.read.push(e.note);else S.used.push(x.t);save()}
-  present(e.i,put(x.t,e.i,pick(others(e.i))),"",{pack:e.pack,s:test?10:x.s})};
+  present(e.i,put(x.t,e.i,pick(others(e.i))),"",{pack:e.pack,s:test?(note?20:10):x.s})};
 const common=test=>{
   if(ev)return;
   let l=FAELLES.filter(x=>!S.usedF.includes(x.h));if(!l.length){S.usedF=S.usedF.slice(-2);l=FAELLES.filter(x=>!S.usedF.includes(x.h))}
@@ -230,7 +232,7 @@ $("names").innerHTML=S.names.map((n,i)=>`<label>Navn ${i+1}<input id="n${i}" max
 const info=()=>$("left").textContent="Challenges indtil nu: "+S.names.map((n,i)=>n+" "+S.won[i]).join(", ")+`. Pakker, der har været på spil: ${S.got.reduce((a,b)=>a+b,0)} af ${S.packs}. Første challenge kommer efter kl. ${S.from.replace(":",".")}.`;
 $("dlg").oninput=e=>{const k=e.target.id,v=e.target.value;if(/^n\d$/.test(k))S.names[+k[1]]=v.trim()||"Spiller "+(+k[1]+1);else if(e.target.type==="checkbox")S[k]=e.target.checked;else if(k==="packs")S[k]=Math.max(0,Math.floor(+v||0));else if(k==="total")S[k]=Math.max(1,Math.floor(+v||16));else if(k==="secs")S[k]=Math.max(5,+v||30);else if(v||k==="own"||k==="notes")S[k]=v;info();save()};
 $("setB").onclick=()=>{info();$("dlg").showModal()};$("close").onclick=()=>$("dlg").close();
-$("test").onclick=()=>{wake();$("dlg").close();fire(true)};$("testP").onclick=()=>{wake();$("dlg").close();fire(true,true)};$("testF").onclick=()=>{wake();$("dlg").close();common(true)};
+$("test").onclick=()=>{wake();$("dlg").close();fire(true)};$("testP").onclick=()=>{wake();$("dlg").close();fire(true,true)};$("testN").onclick=()=>{wake();$("dlg").close();fire(true,false,true)};$("testF").onclick=()=>{wake();$("dlg").close();common(true)};
 $("dlg").onclose=()=>{$("reset").textContent="Nulstil aftenen";if(run){plan();planF()}stir()};
 $("reset").onclick=e=>{const b=e.target;if(b.textContent!=="Sikker? Tryk igen"){b.textContent="Sikker? Tryk igen";return}Object.assign(S,{won:[0,0,0,0],got:[0,0,0,0],read:[],deck:null,used:[],usedF:[],last:-1});b.textContent="Nulstillet";info();save()};
 $("full").onclick=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,f=on?d.exitFullscreen||d.webkitExitFullscreen:e.requestFullscreen||e.webkitRequestFullscreen;$("dlg").close();if(f){const p=f.call(on?d:e);if(p&&p.catch)p.catch(()=>{})}};
