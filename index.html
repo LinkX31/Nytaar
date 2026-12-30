@@ -159,7 +159,8 @@ const env=(t,a,d,v)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.g
 const on=()=>S.snd&&ac;
 const osc=(f,at,a,d,v,type,f2)=>{if(!on())return;const t=ac.currentTime+at,o=ac.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);o.connect(env(t,a,d,v));o.start(t);o.stop(t+a+d+.05)};
 const hiss=(at,d,v,type,f)=>{if(!on())return;bus();const t=ac.currentTime+at,n=ac.createBufferSource(),q=ac.createBiquadFilter();n.buffer=noise;q.type=type;q.frequency.value=f;n.connect(q).connect(env(t,.004,d,v));n.start(t,Math.random());n.stop(t+d+.1)};
-const bell=(f,at,v)=>[[.5,.5,3.6],[1,1,3],[1.19,.5,2.2],[1.5,.35,1.8],[2,.35,1.4],[2.52,.12,.7]].forEach(p=>osc(f*p[0],at,.012,p[2],v*p[1]));
+// Blød marimba-tone i stedet for klokker
+const bell=(f,at,v)=>{osc(f*2,at,.003,.45,v*1.1);osc(f*4,at,.002,.18,v*.35);osc(f*8,at,.001,.05,v*.15)};
 const boom=(at,v)=>{osc(105,at,.006,1.1,.8*v,"sine",30);hiss(at,.16,.55*v,"lowpass",1500);hiss(at,1.3,.6*v,"lowpass",320);hiss(at+.32,1.2,.16*v,"lowpass",240)};
 const crackle=(at,v)=>{for(let i=0;i<34;i++)hiss(at+Math.pow(Math.random(),1.4)*1.7,.02+Math.random()*.03,(.03+Math.random()*.1)*v,"bandpass",2200+Math.random()*3500)};
 const pad=(a,at,up,d,v)=>{if(!on())return;bus();const t=ac.currentTime+at,q=ac.createBiquadFilter();q.type="lowpass";q.frequency.setValueAtTime(350,t);q.frequency.linearRampToValueAtTime(1700,t+up);q.frequency.linearRampToValueAtTime(500,t+up+d);const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.linearRampToValueAtTime(0,t+up+d);q.connect(g).connect(bus());a.forEach(f=>[-5,5].forEach(c=>{const o=ac.createOscillator();o.type="triangle";o.frequency.value=f;o.detune.value=c;o.connect(q);o.start(t);o.stop(t+up+d+.05)}))};
@@ -168,7 +169,7 @@ const shimmer=(at,up,d,v)=>{if(!on())return;bus();const t=ac.currentTime+at,n=ac
 const whoosh=(at,d,v)=>{if(!on())return;bus();const t=ac.currentTime+at,n=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;n.loop=true;q.type="bandpass";q.Q.value=.7;q.frequency.setValueAtTime(260,t);q.frequency.exponentialRampToValueAtTime(1900,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.linearRampToValueAtTime(v*.75,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);n.connect(q).connect(g).connect(bus());n.start(t);n.stop(t+d+.05)};
 // To champagneglas, der mødes
 const clink=(at,v)=>[[2093,1],[3310,.5],[4870,.25]].forEach(p=>{osc(p[0],at,.002,1.3,v*p[1]);osc(p[0]*1.012,at+.03,.002,1.1,v*.6*p[1])});
-const call=()=>{if(!on())return;if(playFile("kald"))return;bus();bell(294,0,.26);bell(220,.8,.3);for(let i=0;i<26;i++)hiss(.1+i*.06+Math.random()*.04,.03,.05+Math.random()*.06,"bandpass",3800);boom(LIFT,.3);whoosh(LIFT,T-LIFT-.35,.5);osc(430,LIFT+.2,1.5,T-LIFT-2.1,.022,"sine",1250);pad([110,165,220,294,330],LIFT,T-LIFT-.4,.35,.045)};
+const call=()=>{if(!on())return;if(playFile("kald"))return;bus();bell(262,0,.3);bell(330,.13,.3);bell(392,.26,.32);bell(523,.39,.34);for(let i=0;i<26;i++)hiss(.1+i*.06+Math.random()*.04,.03,.05+Math.random()*.06,"bandpass",3800);boom(LIFT,.3);whoosh(LIFT,T-LIFT-.35,.5);osc(430,LIFT+.2,1.5,T-LIFT-2.1,.022,"sine",1250);pad([110,165,220,294,330],LIFT,T-LIFT-.4,.35,.045)};
 const landing=()=>{if(playFile("brag"))return;boom(0,.8);pad([73.4,147,220,294,370,440],0,.08,4.2,.06);shimmer(0,.02,2.6,.06);clink(.12,.07);crackle(.45,.7);boom(1.6,.16);boom(2.4,.1)};
 const prize=()=>{if(playFile("pakke"))return;boom(0,.45);pad([147,220,294,370,440,587],0,.1,4.5,.05);shimmer(0,.05,2.6,.06);clink(.1,.09);clink(.7,.06);crackle(.4,.5);bell(294,.05,.2)};
 const strokes=n=>{for(let i=0;i<n;i++)bell(196,i*1.5,.22)};
