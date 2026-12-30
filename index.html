@@ -168,11 +168,15 @@ const shimmer=(at,up,d,v)=>{if(!on())return;bus();const t=ac.currentTime+at,n=ac
 const whoosh=(at,d,v)=>{if(!on())return;bus();const t=ac.currentTime+at,n=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;n.loop=true;q.type="bandpass";q.Q.value=.7;q.frequency.setValueAtTime(260,t);q.frequency.exponentialRampToValueAtTime(1900,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.linearRampToValueAtTime(v*.75,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);n.connect(q).connect(g).connect(bus());n.start(t);n.stop(t+d+.05)};
 // To champagneglas, der mødes
 const clink=(at,v)=>[[2093,1],[3310,.5],[4870,.25]].forEach(p=>{osc(p[0],at,.002,1.3,v*p[1]);osc(p[0]*1.012,at+.03,.002,1.1,v*.6*p[1])});
-const call=()=>{if(!on())return;bus();bell(294,0,.26);bell(220,.8,.3);for(let i=0;i<26;i++)hiss(.1+i*.06+Math.random()*.04,.03,.05+Math.random()*.06,"bandpass",3800);boom(LIFT,.3);whoosh(LIFT,T-LIFT-.35,.5);osc(430,LIFT+.2,1.5,T-LIFT-2.1,.022,"sine",1250);pad([110,165,220,294,330],LIFT,T-LIFT-.4,.35,.045)};
-const landing=()=>{boom(0,.8);pad([73.4,147,220,294,370,440],0,.08,4.2,.06);shimmer(0,.02,2.6,.06);clink(.12,.07);crackle(.45,.7);boom(1.6,.16);boom(2.4,.1)};
-const prize=()=>{boom(0,.45);pad([147,220,294,370,440,587],0,.1,4.5,.05);shimmer(0,.05,2.6,.06);clink(.1,.09);clink(.7,.06);crackle(.4,.5);bell(294,.05,.2)};
+const call=()=>{if(!on())return;if(playFile("kald"))return;bus();bell(294,0,.26);bell(220,.8,.3);for(let i=0;i<26;i++)hiss(.1+i*.06+Math.random()*.04,.03,.05+Math.random()*.06,"bandpass",3800);boom(LIFT,.3);whoosh(LIFT,T-LIFT-.35,.5);osc(430,LIFT+.2,1.5,T-LIFT-2.1,.022,"sine",1250);pad([110,165,220,294,330],LIFT,T-LIFT-.4,.35,.045)};
+const landing=()=>{if(playFile("brag"))return;boom(0,.8);pad([73.4,147,220,294,370,440],0,.08,4.2,.06);shimmer(0,.02,2.6,.06);clink(.12,.07);crackle(.45,.7);boom(1.6,.16);boom(2.4,.1)};
+const prize=()=>{if(playFile("pakke"))return;boom(0,.45);pad([147,220,294,370,440,587],0,.1,4.5,.05);shimmer(0,.05,2.6,.06);clink(.1,.09);clink(.7,.06);crackle(.4,.5);bell(294,.05,.2)};
 const strokes=n=>{for(let i=0;i<n;i++)bell(196,i*1.5,.22)};
-const wake=()=>{try{ac=ac||new AudioContext();ac.resume()}catch{}};
+// ---------- Egne lyde: læg filerne ved siden af index.html på GitHub. Mangler en fil, bruges den indbyggede lyd ----------
+const FILER={kald:"kald.mp3",brag:"brag.mp3",pakke:"pakke.mp3"},BUF={};
+const loadSounds=()=>{if(!ac||loadSounds.done)return;loadSounds.done=1;Object.keys(FILER).forEach(k=>{fetch(FILER[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((y,n)=>ac.decodeAudioData(a,y,n))).then(b=>{BUF[k]=b}).catch(()=>{})})};
+const playFile=k=>{if(!S.snd||!ac||!BUF[k])return false;const n=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;n.buffer=BUF[k];n.connect(g).connect(ac.destination);n.start();return true};
+const wake=()=>{try{ac=ac||new AudioContext();ac.resume();loadSounds()}catch{}};
 
 // ---------- Tidsplan: alt fordeles tilfældigt mellem første og sidste klokkeslæt ----------
 const at=(h,m)=>{const d=new Date;d.setHours(h,m,0,0);return +d},clock=k=>at(...S[k].split(":").map(Number)),stopT=()=>clock("stop"),fromT=()=>clock("from");
