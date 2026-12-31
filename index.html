@@ -245,10 +245,11 @@ $("show").onclick=end;addEventListener("keydown",e=>{if(ev&&ev.up&&(e.key==="Ent
 const tick=()=>{
   const d=new Date,now=+d,s=Math.max(0,Math.ceil((+new Date(d.getFullYear()+1,0,1)-now)/1e3)),dd=Math.floor(s/86400),p=n=>String(n).padStart(2,"0"),ny=d.getMonth()===0&&d.getDate()===1;
   $("count").className="big"+(dd||ny?" d":"");$("count").textContent=ny?"Godt nytår!":(dd?dd+"d ":"")+[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(p).join(":");
+  if(run&&pending&&!ev&&!$("dlg").open){const f=pending,c=String(f.c||"").toLowerCase(),i=S.names.findIndex(n=>n.toLowerCase()===c);pending=null;S.forceSeen=f.id;save();present(i<0?4:i,String(f.t||""),String(f.h));return}
   if(!run||ev||$("dlg").open||now<fromT()||now>=stopT())return;
   if(left()>0&&now>=next)fire();else if(now>=nextF)common()};
 const lock=()=>{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(()=>{})};
-const go=()=>{wake();run=!run;$("start").hidden=run;$("start").textContent="Fortsæt";if(run){plan();planF();strokes(2);lock()}tick()};
+const go=()=>{wake();run=!run;$("start").hidden=run;$("start").textContent="Fortsæt";if(run){plan();planF();strokes(2);lock();poll()}tick()};
 $("start").onclick=go;$("pause").onclick=()=>{if(run)go();$("dlg").close()};
 document.addEventListener("visibilitychange",()=>{if(run&&!document.hidden)lock()});
 const stir=()=>{document.body.classList.remove("idle");clearTimeout(hide);hide=setTimeout(()=>{if(run&&!ev&&!$("dlg").open)document.body.classList.add("idle")},3000)};
@@ -263,6 +264,10 @@ $("test").onclick=()=>{wake();$("dlg").close();fire(true)};$("testP").onclick=()
 $("dlg").onclose=()=>{$("reset").textContent="Nulstil aftenen";if(run){plan();planF()}stir()};
 $("reset").onclick=e=>{const b=e.target;if(b.textContent!=="Sikker? Tryk igen"){b.textContent="Sikker? Tryk igen";return}Object.assign(S,{won:[0,0,0,0],got:[0,0,0,0],read:[],deck:null,used:[],usedF:[],last:-1});b.textContent="Nulstillet";info();save()};
 $("full").onclick=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,f=on?d.exitFullscreen||d.webkitExitFullscreen:e.requestFullscreen||e.webkitRequestFullscreen;$("dlg").close();if(f){const p=f.call(on?d:e);if(p&&p.catch)p.catch(()=>{})}};
+// ---------- Fjernstyring: force.json på GitHub. Ny id = vis den på skærmen ----------
+let pending=null;
+const poll=()=>{if(!run)return;fetch("force.json?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(f=>{if(!f||f.id==null)return;f.id=String(f.id);if(S.forceSeen===undefined){S.forceSeen=f.id;save();return}if(f.id!==S.forceSeen&&f.h&&(!pending||pending.id!==f.id))pending=f}).catch(()=>{})};
+setInterval(poll,2e4);
 setInterval(tick,250);tick();setCam(0);
 // ---------- Byen ----------
 {let sd=7;const R=()=>(sd=sd*16807%2147483647)/2147483647;
